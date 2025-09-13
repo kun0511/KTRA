@@ -1,0 +1,147 @@
+﻿@using QLSPNhom2.ViewModel
+@model ProductViewModel
+<h1>Quản lý sản phẩm</h1>
+<div class="d-flex justify-content-end">
+    <button data-bs-toggle="modal" data-bs-target="#createModal" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Thêm mới</button>
+</div>
+<form method="get" asp-action="Index" class="mb-3">
+    <div class="mb-3">
+        <label>Danh mục</label>
+        <select name="categoryId" class="form-control" onchange="this.form.submit()">
+            <option value="">Tất cả</option>
+            @foreach (var cat in Model.Categories)
+            {
+                if (Model.CategoryId == cat.Id)
+                {
+                    <option value="@cat.Id" selected="selected">@cat.Name</option>
+                }
+                else
+                {
+                    <option value="@cat.Id">@cat.Name</option>
+                }
+            }
+        </select>
+
+    </div>
+
+    <div class="d-flex mt-3 mb-3">
+        <input name="keyWord" class="flex-grow-1 me-1 form-control" type="text" placeholder="Nhập từ khóa cần tìm" value="@Model.KeyWord" />
+        <button type="submit" class="btn btn-success"><i class="fa-solid fa-magnifying-glass"></i> Tìm kiếm</button>
+    </div>
+</form>
+
+
+<table class="table table-hover table-bordered">
+    <tr class="table-success">
+        <th>STT</th>
+        <th>Tên sản phẩm</th>
+        <th>Giá</th>
+        <th>Số lượng</th>
+        <th>Hình đại diện</th>
+        <th>Danh mục</th>
+        <th>Thao tác</th>
+    </tr>
+    @if (Model.Products != null && Model.Products.Count > 0)
+    {
+        int index = 0;
+        @foreach (var product in Model.Products)
+        {
+            <tr>
+                <td>@(++index)</td>
+                <td>@product.Name</td>
+                <td>@product.Price.ToString("N0") đ</td>
+                <td>@product.Quantity</td>
+                <td>
+                    @if (!string.IsNullOrEmpty(product.Avatar))
+                    {
+                        <img src="@product.Avatar" alt="Ảnh sản phẩm" width="60" height="60" style="object-fit:cover;" />
+                    }
+                    else
+                    {
+                        <span class="text-muted">Không có ảnh</span>
+                    }
+                </td>
+                <td>
+                    @(string.IsNullOrEmpty(product.CategoryName) ? "Chưa có danh mục" : product.CategoryName)
+                </td>
+
+                <td>
+                    <a asp-action="Update" asp-route-id="@product.Id" class="btn btn-primary">Sửa</a>
+
+                    <form asp-action="Delete" asp-route-id="@product.Id" method="post" style="display:inline-block;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này không?');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-danger">Xóa</button>
+                    </form>
+                </td>
+            </tr>
+        }
+
+    }
+    else
+    {
+        <tr><td colspan="7">Không có sản phẩm nào cả</td></tr>
+    }
+
+</table>
+<nav aria-label="...">
+    <ul class="pagination justify-content-end">
+        <li class="page-item @((Model.Paging.PageIndex == 1) ? "disabled" : "")">
+            <a asp-action="Index" asp-controller="Product"
+               asp-route-pageIndex="@(Model.Paging.PageIndex - 1)" asp-route-pageSize="@Model.Paging.PageSize"
+               asp-route-categoryId="@Model.CategoryId"
+               asp-route-keyWord="@Model.KeyWord"
+               class="page-link">Trang trước</a>
+        </li>
+        @for (int i = 1; i <= Model.Paging.PageCount; i++)
+        {
+            <li class="page-item @((Model.Paging.PageIndex == i) ? "active" : "")">
+                <a asp-action="Index" asp-controller="Product"
+                   asp-route-pageIndex="@i" asp-route-pageSize="@Model.Paging.PageSize"
+                   asp-route-categoryId="@Model.CategoryId"
+                   asp-route-keyWord="@Model.KeyWord"
+                   class="page-link">@i</a>
+            </li>
+        }
+        <li class="page-item @((Model.Paging.PageIndex == Model.Paging.PageCount) ? "disabled" : "")">
+            <a class="page-link" asp-action="Index" asp-controller="Product"
+               asp-route-pageIndex="@(Model.Paging.PageIndex + 1)" asp-route-pageSize="@Model.Paging.PageSize"
+               asp-route-categoryId="@Model.CategoryId"
+               asp-route-keyWord="@Model.KeyWord">Trang sau</a>
+        </li>
+    </ul>
+</nav>
+<div class="modal fade" id="createModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true"> 
+    <div class="modal-dialog">
+        <form asp-action="Create" asp-controller="Product" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+        <div class="modal-content"> 
+            <div class="modal-header"> 
+                <h1 class="modal-title fs-5">Thêm mới sản phẩm</h1> 
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button> 
+                </div> <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Danh mục<span class="text-danger">*</span></label>
+                        <select asp-for="Request.IdCategory" asp-items="@(new SelectList(Model.Categories, "Id", "Name"))" class="form-control">
+                            <option value="">--Chọn danh mục--</option> 
+                            </select> </div> <div class="mb-3">
+                                <label class="form-label">Tên sản phẩm<span class="text-danger">*</span></label>
+                                <input asp-for="Request.Name" type="text" class="form-control" /> </div> <div class="mb-3"> 
+                                    <label class="form-label">Giá sản phẩm<span class="text-danger">*</span></label>
+                                    <input asp-for="Request.Price" type="number" step="0.1" class="form-control" /> 
+                                </div>
+                                <div class="mb-3"> 
+                                    <label class="form-label">Số lượng sản phẩm<span class="text-danger">*</span></label> 
+                                    <input asp-for="Request.Quantity" type="number" class="form-control" /> </div> <div class="mb-3">
+                                        <label class="form-label">Hình sản phẩm<span class="text-danger">*</span></label>
+                                        <input asp-for="Request.FormFileAvatar" type="file" accept="image/*" class="form-control" /> 
+                                    </div> </div>
+                                    <div class="modal-footer"> 
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bỏ qua</button> 
+                                        <button type="submit" class="btn btn-primary">Đồng ý</button>
+                                    </div>
+                                    </div>
+                                    </form> 
+                                    </div> 
+                                    </div>
+
+

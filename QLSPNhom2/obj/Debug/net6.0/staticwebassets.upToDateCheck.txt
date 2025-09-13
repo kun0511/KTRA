@@ -1,0 +1,13 @@
+wwwroot\css\site.css
+wwwroot\favicon.ico
+wwwroot\images\2fa84eef-9a80-4a6b-9fce-97f73fe6eb9a.jpg
+wwwroot\images\59caf100-c12d-4d90-94af-1ba1561641b1.jpg
+wwwroot\images\9b637b8f-070e-4e11-b172-e51d5aac3e20.jpg
+wwwroot\images\cc0fedca-f1db-4d42-bc83-f623df489549.jpg
+wwwroot\js\site.js
+wwwroot\lib\bootstrap\LICENSE
+wwwroot\lib\jquery-validation-unobtrusive\jquery.validate.unobtrusive.js
+wwwroot\lib\jquery-validation-unobtrusive\jquery.validate.unobtrusive.min.js
+wwwroot\lib\jquery-validation-unobtrusive\LICENSE.txt
+wwwroot\lib\jquery-validation\LICENSE.md
+wwwroot\lib\jquery\LICENSE.txt

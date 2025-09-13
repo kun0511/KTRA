@@ -1,0 +1,37 @@
+﻿@model QLSPNhom2.ViewModel.ProductViewModel
+@using QLSPNhom2.ViewModel
+
+<h2>Thêm mới sản phẩm</h2>
+
+<form asp-action="Create" method="post" enctype="multipart/form-data">
+    <div class="mb-3">
+        <label class="form-label">Tên sản phẩm</label>
+        <input asp-for="Request.Name" class="form-control" />
+        <span asp-validation-for="Request.Name" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Mô tả</label>
+        <textarea asp-for="Request.Description" class="form-control"></textarea>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Giá</label>
+        <input asp-for="Request.Price" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Ngày sản xuất</label>
+        <input asp-for="Request.ManuDate" type="date" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Danh mục</label>
+        <select asp-for="Request.IdCategory" asp-items="@(new SelectList(Model.Categories, "Id", "Name"))" class="form-select">
+            <option value="">--Chọn danh mục--</option>
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Thêm</button>
+    <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+</form>
